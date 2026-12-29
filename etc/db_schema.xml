@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="slova_smsapi_order_sms" resource="sales" engine="innodb" comment="SMS About Orders">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" identity="false" comment="Order ID"/>
+        <column xsi:type="varchar" name="event" nullable="false" length="16" comment="new_order, shipment or status"/>
+        <column xsi:type="varchar" name="reference" nullable="false" length="32" default=""
+                comment="Shipment ID or Order Status Code"/>
+        <column xsi:type="varchar" name="message_id" nullable="false" length="32" comment="ID for SMSAPI"/>
+        <column xsi:type="varchar" name="state" nullable="false" length="16" default="pending"
+                comment="pending, sending, sent, skipped or failed"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Times Tried Without Success"/>
+        <column xsi:type="varchar" name="message" nullable="true" length="255" comment="Why It Was Not Sent"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" on_update="false" comment="Created At"/>
+        <column xsi:type="datetime" name="due_at" nullable="false" on_update="false" comment="When to Send It"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <!-- One SMS per order and event, ever. -->
+        <constraint xsi:type="unique" referenceId="SLOVA_SMSAPI_ORDER_SMS_ORDER_ID_EVENT_REFERENCE">
+            <column name="order_id"/>
+            <column name="event"/>
+            <column name="reference"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SLOVA_SMSAPI_ORDER_SMS_ORDER_ID_SALES_ORDER_ENTITY_ID"
+                    table="slova_smsapi_order_sms" column="order_id"
+                    referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="SLOVA_SMSAPI_ORDER_SMS_STATE_DUE_AT" indexType="btree">
+            <column name="state"/>
+            <column name="due_at"/>
+        </index>
+    </table>
+</schema>

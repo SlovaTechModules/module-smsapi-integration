@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <!-- Declared here too: other Slova modules may declare the same tab; Magento
+             merges identical ids, and this module must not depend on any of them. -->
+        <tab id="slova" translate="label" sortOrder="400">
+            <label>Slova</label>
+        </tab>
+        <!-- Every comment is on ONE line: Magento translates it by its exact text. -->
+        <section id="slova_smsapi" translate="label" sortOrder="95" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>SMSAPI</label>
+            <tab>slova</tab>
+            <resource>Slova_Smsapi::config</resource>
+
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>SMSAPI Account</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Enable SMS Sending</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>While this is off, no SMS leaves the store.</comment>
+                </field>
+                <field id="service" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Account On</label>
+                    <source_model>Slova\Smsapi\Model\Config\Source\Service</source_model>
+                    <comment>The SMSAPI site where you opened your account. A token works only on its own site.</comment>
+                </field>
+                <field id="token" translate="label comment" type="obscure" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>API Token</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>Create it in the SMSAPI customer portal, under OAuth Tokens, with access to SMS, sender names and profile. It is stored encrypted.</comment>
+                </field>
+                <field id="sender" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Sender Name</label>
+                    <validate>validate-length maximum-length-11</validate>
+                    <comment>A sender name that is active in your SMSAPI account, at most 11 characters. Leave empty to use the default one of the account.</comment>
+                </field>
+                <field id="country" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Country of Local Numbers</label>
+                    <source_model>Magento\Directory\Model\Config\Source\Country</source_model>
+                    <comment>For phone numbers written without a country code. If you choose none, it is the country of the account or, on smsapi.com, the default country of the store.</comment>
+                </field>
+                <field id="remove_diacritics" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Replace Diacritics</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>One SMS holds 160 characters, but only 70 when the text has letters such as ă, ș or ł. With Yes they are sent as a, s and l, so the text takes fewer SMS. Texts in Cyrillic, Greek or other alphabets are sent as they are.</comment>
+                </field>
+                <field id="test_mode" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Test Mode</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>With Yes, SMSAPI checks each message and answers as usual, but delivers nothing and charges nothing.</comment>
+                </field>
+                <field id="connection" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Check</label>
+                    <frontend_model>Slova\Smsapi\Block\Adminhtml\System\Config\Connection</frontend_model>
+                </field>
+            </group>
+
+            <group id="orders" translate="label comment" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Order SMS</label>
+                <comment>In a text you can use {order_number}, {first_name}, {last_name}, {total}, {status}, {store}, {tracking}, {carrier} and {tracking_number}. {tracking} is the carrier and the number together.</comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Send SMS About Orders</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>To the phone number in the shipping address, within a minute or two. Every SMS is written in the comments of the order.</comment>
+                </field>
+                <field id="new_order_enabled" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>New Order</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Sent when Magento confirms the order; with an online payment, after the payment.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="new_order_text" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text for a New Order</label>
+                    <frontend_model>Slova\Smsapi\Block\Adminhtml\System\Config\SmsText</frontend_model>
+                    <backend_model>Slova\Smsapi\Model\Config\Backend\SmsText</backend_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="new_order_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="shipment_enabled" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Shipment</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Sent for every shipment. If the text needs the tracking number, it waits for it up to one hour.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="shipment_text" translate="label" type="textarea" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text for a Shipment</label>
+                    <frontend_model>Slova\Smsapi\Block\Adminhtml\System\Config\SmsText</frontend_model>
+                    <backend_model>Slova\Smsapi\Model\Config\Backend\SmsText</backend_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="shipment_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="status_texts" translate="label comment" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Order Statuses</label>
+                    <frontend_model>Slova\Smsapi\Block\Adminhtml\System\Config\StatusTexts</frontend_model>
+                    <backend_model>Slova\Smsapi\Model\Config\Backend\StatusTexts</backend_model>
+                    <comment>Sent when an order gets the status, once for each order. Statuses that are not listed send nothing.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="silent_payment_methods" translate="label comment" type="multiselect" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>No SMS for These Payment Methods</label>
+                    <source_model>Magento\Payment\Model\Config\Source\Allmethods</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>For example marketplace orders, where the marketplace writes to the customer.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="balance" translate="label" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Balance</label>
+                <field id="warn_below" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Warn Me Below (Points)</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                    <comment>Checked every morning. When the balance falls below this number, a notice appears in the admin notifications, once until you add credit. 0 = no notice.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

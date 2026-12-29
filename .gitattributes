@@ -1,0 +1,4 @@
+# README screenshots stay in the repository but not in Composer downloads.
+/docs export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

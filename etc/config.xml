@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <slova_smsapi>
+            <general>
+                <enabled>0</enabled>
+                <service>ro</service>
+                <remove_diacritics>1</remove_diacritics>
+                <test_mode>0</test_mode>
+            </general>
+            <orders>
+                <enabled>0</enabled>
+                <new_order_enabled>1</new_order_enabled>
+                <shipment_enabled>1</shipment_enabled>
+            </orders>
+            <balance>
+                <warn_below>10</warn_below>
+            </balance>
+        </slova_smsapi>
+    </default>
+</config>

@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Slova\Smsapi\Api\SmsSenderInterface" type="Slova\Smsapi\Model\SmsSender"/>
+
+    <!-- Each SMSAPI country site has its own accounts and its own address. A second address is SMSAPI's own backup. -->
+    <type name="Slova\Smsapi\Model\Connection">
+        <arguments>
+            <argument name="hosts" xsi:type="array">
+                <item name="ro" xsi:type="array">
+                    <item name="main" xsi:type="string">https://api.smsapi.ro</item>
+                </item>
+                <item name="pl" xsi:type="array">
+                    <item name="main" xsi:type="string">https://api.smsapi.pl</item>
+                    <item name="backup" xsi:type="string">https://api2.smsapi.pl</item>
+                </item>
+                <item name="bg" xsi:type="array">
+                    <item name="main" xsi:type="string">https://api.smsapi.bg</item>
+                </item>
+                <item name="com" xsi:type="array">
+                    <item name="main" xsi:type="string">https://api.smsapi.com</item>
+                    <item name="backup" xsi:type="string">https://api2.smsapi.com</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Keeps the token out of the files written by app:config:dump. -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="slova_smsapi/general/token" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="SlovaSmsapiLogHandler" type="Slova\Smsapi\Logger\SafeHandler">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/slova_smsapi.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="SlovaSmsapiLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">slova_smsapi</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">SlovaSmsapiLogHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Slova\Smsapi\Model\SmsSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">SlovaSmsapiLogger</argument>
+        </arguments>
+    </type>
+    <type name="Slova\Smsapi\Model\BalanceAlert">
+        <arguments>
+            <argument name="logger" xsi:type="object">SlovaSmsapiLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Sales\Model\Order\Email\Sender\OrderSender">
+        <plugin name="slova_smsapi_queue_new_order_sms" type="Slova\Smsapi\Plugin\QueueNewOrderSms"/>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="slovaSmsapiSend" xsi:type="object">Slova\Smsapi\Console\Command\SendCommand</item>
+                <item name="slovaSmsapiStatus" xsi:type="object">Slova\Smsapi\Console\Command\StatusCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Magento builds every command before it is installed: proxies keep the store configuration out of that. -->
+    <type name="Slova\Smsapi\Console\Command\SendCommand">
+        <arguments>
+            <argument name="smsSender" xsi:type="object">Slova\Smsapi\Api\SmsSenderInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Slova\Smsapi\Console\Command\StatusCommand">
+        <arguments>
+            <argument name="account" xsi:type="object">Slova\Smsapi\Model\Account\Proxy</argument>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,24 @@
+{
+    "slova_smsapi_order_sms": {
+        "column": {
+            "entity_id": true,
+            "order_id": true,
+            "event": true,
+            "reference": true,
+            "message_id": true,
+            "state": true,
+            "attempts": true,
+            "message": true,
+            "created_at": true,
+            "due_at": true
+        },
+        "index": {
+            "SLOVA_SMSAPI_ORDER_SMS_STATE_DUE_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SLOVA_SMSAPI_ORDER_SMS_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "SLOVA_SMSAPI_ORDER_SMS_ORDER_ID_EVENT_REFERENCE": true
+        }
+    }
+}

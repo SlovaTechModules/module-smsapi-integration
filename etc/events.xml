@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- While an order is saved, the SMS is only written down. The cron job sends it. -->
+    <event name="sales_order_save_before">
+        <observer name="slova_smsapi_remember_status" instance="Slova\Smsapi\Observer\RememberStatus"/>
+    </event>
+    <event name="sales_order_save_after">
+        <observer name="slova_smsapi_queue_status_sms" instance="Slova\Smsapi\Observer\QueueStatusSms"/>
+    </event>
+    <event name="sales_order_shipment_save_after">
+        <observer name="slova_smsapi_queue_shipment_sms" instance="Slova\Smsapi\Observer\QueueShipmentSms"/>
+    </event>
+</config>
